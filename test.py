@@ -19,9 +19,9 @@ class route_test(unittest.TestCase):
         self.app = app.test_client()
 
         with app.app_context():
-            db.create_all()                   # დროებით ბაზაში თავიდან ქმნის ყველა ცხრილს
+            db.create_all()                   
 
-            # სატესტო მონაცემები
+
             category = Category(name='category1')
             user1 = User(username='user1', email='user1@gmail.com', password = bcrypt.generate_password_hash('password123').decode('utf-8'))
             user2 = User(username='user2', email='user2@gmail.com', password = bcrypt.generate_password_hash('password123').decode('utf-8'))
@@ -37,7 +37,7 @@ class route_test(unittest.TestCase):
 
 
     def tearDown(self):
-        #  ყოველი ტესტის შემდეგ ასუფთავებს დროებით ბაზას
+       
         with app.app_context():
             db.session.remove()
             db.drop_all()

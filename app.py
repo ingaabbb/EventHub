@@ -1,6 +1,4 @@
-from venv import logger
 import requests
-
 from flask  import Flask, abort, render_template, redirect, request, url_for, flash
 from config import Config
 from flask_sqlalchemy import SQLAlchemy
@@ -11,6 +9,7 @@ import secrets
 from PIL import Image
 from models import db, User, Event, Category
 from forms import EventForm, RegistrationForm, LoginForm, UpdateProfileForm
+from analytics import get_category_analytics_dict 
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from flask_bcrypt import Bcrypt
 
@@ -20,7 +19,7 @@ app.config.from_object(Config)
 db.init_app(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
-login_manager.login_view = 'login'   # თუ მომხმარებელს სურს მიწვდეს ისეთ როუთს, რომელსაც ავტორიზაცია სჭირდება, მაგრამ არ არის ავტორიზებული, ის ავტომატურად გადამისამართდება ლოგინის გვერდზე.
+login_manager.login_view = 'login'      # თუ მომხმარებელს სურს მიწვდეს ისეთ როუთს, რომელსაც ავტორიზაცია სჭირდება, მაგრამ არ არის ავტორიზებული, ის ავტომატურად გადამისამართდება ლოგინის გვერდზე.
 login_manager.login_message = 'გთხოვთ, გაიაროთ ავტორიზაცია, რომ შეძლოთ ამ გვერდზე წვდომა.'  # შეტყობინება, რომელიც გამოჩნდება მომხმარებელს, როდესაც ის გადამისამართდება ლოგინის გვერდზე.
 login_manager.login_message_category = 'warning'
 
@@ -29,9 +28,9 @@ logging.basicConfig(
     filename='app.log',
     level=logging.INFO,
     encoding ='utf-8',
-    format='%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    format='%(asctime)s %(levelname)s: %(message)s'
 )
-
+logger = logging.getLogger(__name__)
 
 @login_manager.user_loader  # შეგვიძლია ვაკონტროლოთ სესიები და ვინ არის შემოსული. 
 def load_user(user_id):
@@ -77,6 +76,7 @@ def login():
 
 
 @app.route('/logout')
+@login_required
 def logout():
     logger.info(f"{current_user.username} სისტემიდან გავიდა.")
     logout_user()
@@ -288,6 +288,16 @@ def get_weather(location):
 
 
 
+# ანალიტიკის გვერდისათვის
+@app.route('/analytics')
+def analytics():
+    categories_data = get_category_analytics_dict()
+    return render_template('analytics.html', categories=categories_data)
+
+
+
+
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('404.html'), 404
@@ -320,4 +330,4 @@ with app.app_context():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, use_reloader=False, port=5001)

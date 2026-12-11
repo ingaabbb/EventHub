@@ -34,9 +34,16 @@
                 </div>
                 <div class="mb-3">
                     {{ form.confirm_password.label(class="form-label") }}
-                    {{ form.confirm_password(class="form-control") }}
-                    {% if form.confirm_password != form.password %}
-                        <div class="text-danger small">პაროლები არ ემთხვევა.</div>
+
+                    {% if form.confirm_password.errors %}
+                        {{ form.confirm_password(class="form-control is-invalid") }}
+                            <div class="invalid-feedback d-block">
+                            {% for error in form.confirm_password.errors %}
+                                <span>პაროლები არ ემთხვევა.</span>
+                            {% endfor %}
+                            </div>
+                    {% else %}
+                        {{ form.confirm_password(class="form-control") }}
                     {% endif %}
                 </div>
                 <button type="submit" class="btn btn-primary w-100">რეგისტრაცია</button>
